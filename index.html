@@ -1,0 +1,347 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Shopify Plus Pricing Calculator</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: #f6f6f7;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+    }
+
+    .card {
+      background: #fff;
+      border-radius: 16px;
+      box-shadow: 0 4px 24px rgba(0,0,0,0.08);
+      width: 100%;
+      max-width: 520px;
+      padding: 40px;
+    }
+
+    .logo {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 28px;
+    }
+
+    .logo svg {
+      width: 32px;
+      height: 32px;
+    }
+
+    .logo-text {
+      font-size: 18px;
+      font-weight: 700;
+      color: #1a1a1a;
+      letter-spacing: -0.3px;
+    }
+
+    .logo-text span {
+      color: #96bf48;
+    }
+
+    h1 {
+      font-size: 22px;
+      font-weight: 700;
+      color: #1a1a1a;
+      margin-bottom: 6px;
+      letter-spacing: -0.4px;
+    }
+
+    .subtitle {
+      font-size: 14px;
+      color: #6b7280;
+      margin-bottom: 32px;
+    }
+
+    .field {
+      margin-bottom: 20px;
+    }
+
+    label {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 13px;
+      font-weight: 600;
+      color: #374151;
+      margin-bottom: 8px;
+    }
+
+    .rate-badge {
+      font-size: 11px;
+      font-weight: 600;
+      background: #f3f4f6;
+      color: #6b7280;
+      padding: 2px 8px;
+      border-radius: 20px;
+      letter-spacing: 0.3px;
+    }
+
+    .input-wrap {
+      position: relative;
+    }
+
+    .input-wrap .prefix {
+      position: absolute;
+      left: 14px;
+      top: 50%;
+      transform: translateY(-50%);
+      font-size: 15px;
+      color: #9ca3af;
+      font-weight: 500;
+      pointer-events: none;
+    }
+
+    input[type="text"] {
+      width: 100%;
+      padding: 12px 14px 12px 28px;
+      border: 1.5px solid #e5e7eb;
+      border-radius: 10px;
+      font-size: 15px;
+      color: #1a1a1a;
+      transition: border-color 0.15s, box-shadow 0.15s;
+      outline: none;
+      background: #fafafa;
+    }
+
+    input[type="text"]:focus {
+      border-color: #96bf48;
+      box-shadow: 0 0 0 3px rgba(150, 191, 72, 0.15);
+      background: #fff;
+    }
+
+    input[type="text"]::placeholder {
+      color: #d1d5db;
+    }
+
+    .divider {
+      height: 1px;
+      background: #f3f4f6;
+      margin: 28px 0;
+    }
+
+    .result-section {
+      background: #f9fafb;
+      border-radius: 12px;
+      padding: 24px;
+      border: 1.5px solid #e5e7eb;
+    }
+
+    .result-label {
+      font-size: 12px;
+      font-weight: 600;
+      color: #9ca3af;
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+      margin-bottom: 16px;
+    }
+
+    .breakdown {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+
+    .breakdown-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 13px;
+      color: #6b7280;
+    }
+
+    .breakdown-row .val {
+      font-weight: 600;
+      color: #374151;
+    }
+
+    .total-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding-top: 14px;
+      border-top: 1.5px solid #e5e7eb;
+    }
+
+    .total-label {
+      font-size: 14px;
+      font-weight: 700;
+      color: #1a1a1a;
+    }
+
+    .total-amount {
+      font-size: 28px;
+      font-weight: 800;
+      color: #1a1a1a;
+      letter-spacing: -1px;
+    }
+
+    .minimum-note {
+      display: none;
+      margin-top: 10px;
+      font-size: 12px;
+      color: #96bf48;
+      font-weight: 600;
+      text-align: right;
+    }
+
+    .minimum-note.visible {
+      display: block;
+    }
+
+    .disclaimer {
+      margin-top: 20px;
+      font-size: 11.5px;
+      color: #9ca3af;
+      line-height: 1.6;
+      text-align: center;
+    }
+
+    .disclaimer a {
+      color: #6b7280;
+      text-decoration: underline;
+    }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <div class="logo">
+      <!-- Shopify bag icon -->
+      <svg viewBox="0 0 109 124" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <path d="M95.2 23.6c-.1-.7-.7-1.1-1.2-1.2-.5 0-10.9-.8-10.9-.8s-7.2-7.2-8-8c-.8-.8-2.3-.5-2.9-.4-.1 0-1.6.5-4.1 1.3C65.5 9 62.5 5 57.5 5c-.1 0-.3 0-.4.1C55.8 3 54 2 52.3 2c-13.9.4-20.5 17.3-22.6 26.1-5.4 1.7-9.2 2.8-9.7 3-.3.1-3 .9-3.1 4L14 96.4l56.3 10.6 30.5-6.6L95.2 23.6zM70.8 15.5c-1.9.6-4.1 1.3-6.4 2-.1-3.2-.5-7.7-2-11.4 5 1 7.5 6.3 8.4 9.4zM52.6 6.5c1.4 1.7 2.6 4.4 3.2 8-4 1.2-8.4 2.6-12.7 3.9 2.4-9.3 6.9-13.8 9.5-11.9zM45.7 6.8c.3-.2.6-.3.9-.3-2.9 3.4-6 9.2-7.3 17.9L27 28.3c2.4-8.1 8.4-22.2 18.7-21.5z" fill="#96BF48"/>
+        <path d="M93.9 22.5c-.5 0-10.9-.8-10.9-.8s-7.2-7.2-8-8c-.3-.3-.7-.5-1.1-.5v96.4l30.5-6.6-9.3-79.3c-.1-.7-.7-1.1-1.2-1.2z" fill="#5E8E3E"/>
+        <path d="M57.5 40.5l-3.8 14.2s-4.2-2-9.3-1.6c-7.4.5-7.5 5.1-7.4 6.3.4 6.4 17.2 7.8 18.2 22.8.7 11.8-6.3 19.9-16.4 20.5-12.2.8-18.9-6.4-18.9-6.4l2.6-11s6.7 5.1 12.1 4.7c3.5-.2 4.8-3.1 4.7-5.1-.5-8.4-14.2-7.9-15.1-21.6-.8-11.6 6.9-23.4 23.6-24.4 6.5-.4 9.7 1.6 9.7 1.6z" fill="#fff"/>
+      </svg>
+      <div class="logo-text">Shopify <span>Plus</span></div>
+    </div>
+
+    <h1>Pricing Calculator</h1>
+    <p class="subtitle">Estimate your monthly platform fee based on revenue.</p>
+
+    <div class="field">
+      <label>
+        B2B Revenue
+        <span class="rate-badge">0.18%</span>
+      </label>
+      <div class="input-wrap">
+        <span class="prefix">$</span>
+        <input type="text" id="b2b" placeholder="0" oninput="calculate()" />
+      </div>
+    </div>
+
+    <div class="field">
+      <label>
+        D2C Revenue
+        <span class="rate-badge">0.35%</span>
+      </label>
+      <div class="input-wrap">
+        <span class="prefix">$</span>
+        <input type="text" id="d2c" placeholder="0" oninput="calculate()" />
+      </div>
+    </div>
+
+    <div class="field">
+      <label>
+        POS Revenue
+        <span class="rate-badge">0.25%</span>
+      </label>
+      <div class="input-wrap">
+        <span class="prefix">$</span>
+        <input type="text" id="pos" placeholder="0" oninput="calculate()" />
+      </div>
+    </div>
+
+    <div class="divider"></div>
+
+    <div class="result-section">
+      <div class="result-label">Monthly Estimate</div>
+      <div class="breakdown">
+        <div class="breakdown-row">
+          <span>B2B fee</span>
+          <span class="val" id="b2b-fee">$0.00</span>
+        </div>
+        <div class="breakdown-row">
+          <span>D2C fee</span>
+          <span class="val" id="d2c-fee">$0.00</span>
+        </div>
+        <div class="breakdown-row">
+          <span>POS fee</span>
+          <span class="val" id="pos-fee">$0.00</span>
+        </div>
+      </div>
+      <div class="total-row">
+        <span class="total-label">Estimated monthly fee</span>
+        <span class="total-amount" id="total">$2,300</span>
+      </div>
+      <div class="minimum-note" id="min-note">$2,300 monthly minimum applied</div>
+    </div>
+
+    <p class="disclaimer">
+      Custom pricing available for high volume B2B businesses.<br/>
+      Please contact your Account representative.
+    </p>
+  </div>
+
+  <script>
+    function parse(id) {
+      const raw = document.getElementById(id).value.replace(/[^0-9.]/g, '');
+      return parseFloat(raw) || 0;
+    }
+
+    function fmt(n) {
+      return '$' + n.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    }
+
+    function calculate() {
+      // Format inputs with commas as you type
+      ['b2b', 'd2c', 'pos'].forEach(id => {
+        const el = document.getElementById(id);
+        const cursor = el.selectionStart;
+        const raw = el.value.replace(/[^0-9.]/g, '');
+        const parts = raw.split('.');
+        parts[0] = parts[0].replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+        const formatted = parts.length > 1 ? parts[0] + '.' + parts[1] : parts[0];
+        if (el.value !== formatted) {
+          el.value = formatted;
+        }
+      });
+
+      const b2b = parse('b2b');
+      const d2c = parse('d2c');
+      const pos = parse('pos');
+
+      const b2bFee = b2b * 0.0018;
+      const d2cFee = d2c * 0.0035;
+      const posFee = pos * 0.0025;
+      const computed = b2bFee + d2cFee + posFee;
+      const minimum = 2300;
+      const total = Math.max(computed, minimum);
+
+      document.getElementById('b2b-fee').textContent = fmt(b2bFee);
+      document.getElementById('d2c-fee').textContent = fmt(d2cFee);
+      document.getElementById('pos-fee').textContent = fmt(posFee);
+      document.getElementById('total').textContent = fmt(total);
+
+      const note = document.getElementById('min-note');
+      if (computed < minimum) {
+        note.classList.add('visible');
+      } else {
+        note.classList.remove('visible');
+      }
+    }
+
+    calculate();
+  </script>
+</body>
+</html>
